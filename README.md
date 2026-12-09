@@ -204,3 +204,22 @@ These YAML files are designed to be hosted on GitHub and accessed remotely by th
 4. **Branch:** Files should be on the specified branch (typically `main`)
 
 The CV generation system uses the `read_cv_data_remote()` function to fetch and parse these files automatically.
+
+### Automatic rebuilds
+
+Every push to `main` runs `.github/workflows/yaml-check.yml`. If all YAML files parse, its `notify` job sends a `repository_dispatch` to each consumer:
+
+| Repository | Event type | Workflow that listens |
+|------------|------------|-----------------------|
+| `blenback/blenback.github.io` | `profi-updated` | `.github/workflows/quarto_render.yml` |
+| `blenback/curriculum-vitae` | `cv-data-updated` | `.github/workflows/pages.yml` |
+
+Pushes that only change files under `talk/` or `promo/` don't trigger rebuilds.
+
+The dispatch needs a secret called `PROFI_DISPATCH_TOKEN` in this repository: a fine-grained personal access token with **Contents: Read and write** on `blenback.github.io` and `curriculum-vitae` only. To set it up:
+
+1. On GitHub, go to Settings → Developer settings → Fine-grained tokens → Generate new token.
+2. Choose "Only select repositories", pick the two repositories above, and give it Repository permissions → Contents: Read and write.
+3. In this repository, go to Settings → Secrets and variables → Actions → New repository secret, name it `PROFI_DISPATCH_TOKEN`, and paste the token.
+
+Fine-grained tokens expire. When the `notify` job starts failing with a 401 or 403, generate a new one and replace the secret.

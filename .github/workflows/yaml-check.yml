@@ -47,3 +47,52 @@ jobs:
 
           print(f"\nAll {len(files)} file(s) parsed successfully.")
         shell: python
+
+  # After the YAML parses, tell the website and CV repos to rebuild.
+  # Needs the PROFI_DISPATCH_TOKEN secret: a fine-grained personal access token
+  # with "Contents: Read and write" on blenback.github.io and curriculum-vitae.
+  notify:
+    name: Trigger rebuild of ${{ matrix.repo }}
+    needs: parse
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: blenback/blenback.github.io
+            event: profi-updated      # listened for in .github/workflows/quarto_render.yml
+          - repo: blenback/curriculum-vitae
+            event: cv-data-updated    # listened for in .github/workflows/pages.yml
+    steps:
+      - name: Skip if only talk/ or promo/ changed
+        id: relevant
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          before="${{ github.event.before }}"
+          if [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(gh api "repos/${{ github.repository }}/compare/${before}...${{ github.sha }}" --jq '.files[].filename')
+          echo "$files"
+          if echo "$files" | grep -qvE '^(talk|promo)/'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Only talk/ or promo/ changed; not triggering a rebuild."
+          fi
+
+      - name: Send repository_dispatch
+        if: steps.relevant.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.PROFI_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::The PROFI_DISPATCH_TOKEN secret is not set (see README.md, 'Integration')."
+            exit 1
+          fi
+          gh api --method POST "repos/${{ matrix.repo }}/dispatches" \
+            -f event_type="${{ matrix.event }}" \
+            -f "client_payload[sha]=${{ github.sha }}"
+          echo "Sent '${{ matrix.event }}' to ${{ matrix.repo }}"

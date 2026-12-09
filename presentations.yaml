@@ -491,3 +491,42 @@
   url: https://blenback.github.io/presentations/2026_07_15_iemss/
   embed_type: pdf
   embed_path: /assets/2026_07_15_iemss.pdf
+
+- id: 2026_11_19_ZALF_SciConf
+  title: 'One Tool to Rule Them All: Quarto for Documentation, Presentations, Manuscripts and Outreach'
+  description: 'Workshop at the ZALF Science Conference 2026, Müncheberg, Germany.'
+  authors:
+    - Ben Black
+    - Isabel Nicholson-Thomas
+    - Manuel Kurmann
+  event: ZALF Science Conference 2026
+  location: 'Müncheberg, Germany'
+  date: '2026-11-19'
+  citation: false
+  image: /assets/2026_11_19_ZALF_SciConf_room.jpg
+  image-height: 12000px
+  image-alt: A full meeting room with participants around a long table and on extra chairs along the walls, many with laptops open.
+  categories:
+    - Quarto
+    - Workshop
+    - Reproducible research
+    - Training
+  preload-iframes: true
+  content: |
+    On 19 November 2026 I ran our Quarto workshop at the [ZALF Science Conference 2026](https://science-conference.zalf.de/) in Müncheberg. After first giving it at iEMSs 2026 in Dublin, I expanded it to 90 minutes to include a guided demo, in which participants built a small manuscript on their own laptops. To pitch the workshop at the start of the conference I made a short animation, "A year in research", about the common problems we face in a single academic year and how Quarto can help. More than 40 people came, so many that we had to fetch extra chairs from the neighbouring rooms.
+
+    The workshop website, the animation and all exercises are at [iat-dml.github.io/quarto-workshop](https://iat-dml.github.io/quarto-workshop/). The material was developed together with Isabel Nicholson-Thomas and Manuel Kurmann (ETH Zürich).
+
+    ::: {layout-nrow=1}
+    ![](/assets/2026_11_19_ZALF_SciConf_room.jpg){group="my-gallery"}
+
+    ![](/assets/2026_11_19_ZALF_SciConf_presenting.jpg){group="my-gallery"}
+
+    ![](/assets/2026_11_19_ZALF_SciConf_demo.jpg){group="my-gallery"}
+    :::
+
+    Below you can browse the slides from the session:
+  type: ''
+  url: https://blenback.github.io/presentations/2026_11_19_ZALF_SciConf/
+  embed_type: iframe
+  embed_url: https://iat-dml.github.io/quarto-workshop/slides/zalf-2026.html
